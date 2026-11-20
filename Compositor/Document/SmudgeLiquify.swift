@@ -228,7 +228,7 @@ final class WarpStroke {
 extension EditorSession {
     func beginWarp(at point: CGPoint) {
         guard canPaint, !isMaskSelected, let active = activeLayer, let document else {
-            brushError = isMaskSelected ? "Smudge and Liquify work on a layer's pixels, not its mask." : paintRefusal
+            brushError = isMaskSelected ? String(localized: "Smudge and Liquify work on a layer's pixels, not its mask.") : paintRefusal
             return
         }
         pauseGIFForEditing(for: active.id)
@@ -258,7 +258,7 @@ extension EditorSession {
               pixelEditTargetMatches(current, original: warp.layer) else { return }
         do {
             let stroke = try makeRasterEdit(for: current, settings: brushSettings)
-            stroke.editName = warp.mode.rawValue
+            stroke.editName = warp.mode.localizedName
             try stroke.replace(with: result, in: touched)
             if !stroke.patches.isEmpty { try commitPaintSnapshot(stroke) }
         } catch { brushError = error.localizedDescription }
