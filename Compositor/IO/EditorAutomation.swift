@@ -129,10 +129,10 @@ final class EditorAutomation {
                 throw Failure("Close the current dialog and try the MCP request again.")
             }
             let alert = NSAlert()
-            alert.messageText = "Allow MCP control?"
-            alert.informativeText = "Local MCP clients can view and edit open projects, import media, and save or export your work. You can change this in Settings → General."
-            alert.addButton(withTitle: "Don’t Allow").keyEquivalent = "\u{1b}"
-            alert.addButton(withTitle: "Allow").keyEquivalent = ""
+            alert.messageText = String(localized: "Allow MCP control?")
+            alert.informativeText = String(localized: "Local MCP clients can view and edit open projects, import media, and save or export your work. You can change this in Settings → General.")
+            alert.addButton(withTitle: String(localized: "Don’t Allow")).keyEquivalent = "\u{1b}"
+            alert.addButton(withTitle: String(localized: "Allow")).keyEquivalent = ""
             NSApp.activate()
             let answer: NSApplication.ModalResponse
             if let window, window.isVisible {
@@ -237,7 +237,7 @@ final class EditorAutomation {
             if let name = args["name"] as? String { try validateName(name) }
             let kind = args["kind"] as? String ?? "pixel"
             guard kind == "pixel" || kind == "group" else { throw Failure("Use pixel or group for kind.") }
-            session.beginEdit(kind == "pixel" ? "New Blank Layer" : "New Group")
+            session.beginEdit(kind == "pixel" ? String(localized: "New Blank Layer") : String(localized: "New Group"))
             defer { session.endEdit() }
             if kind == "pixel" { session.addBlankLayer() }
             else { session.addGroup() }
@@ -313,7 +313,7 @@ final class EditorAutomation {
             guard let old = document.layers.first(where: { $0.id == id })?.adjustment,
                   let fields = args["settings"] as? [String: Any] else { throw Failure("Select an adjustment layer and provide a settings object.") }
             let value = try Self.mergedAdjustment(old, with: fields)
-            session.beginEdit("Edit \(old.kind.rawValue)")
+            session.beginEdit(String(localized: "Edit \(old.kind.localizedName)"))
             session.updateAdjustment(id, value: value)
             session.endEdit()
         case "set_selection":
@@ -443,7 +443,7 @@ final class EditorAutomation {
             guard t.isValid else { throw Failure("Invalid layer transform.") }
             updated.transform = t
         }
-        session.beginEdit("Edit Layer")
+        session.beginEdit(String(localized: "Edit Layer"))
         session.document?.layers[index] = updated
         session.endEdit()
     }

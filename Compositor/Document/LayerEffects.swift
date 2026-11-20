@@ -342,8 +342,10 @@ extension EditorSession {
             showEffects(before, on: editing.layerID)
             if commit {
                 setEffects(edited, on: editing.layerID,
-                           name: (original.contains(editing.kind) ? "Edit " : "Add ") + editing.kind.rawValue)
+                           name: original.contains(editing.kind) ? String(localized: "Edit \(editing.kind.localizedName)")
+                           : String(localized: "Add \(editing.kind.localizedName)"))
             }
+
         }
         effectsEditing = nil
         effectsEditingOriginal = nil
@@ -359,7 +361,7 @@ extension EditorSession {
         document?.layers[index].effects = effects.isEmpty ? nil : effects
     }
 
-    func setEffects(_ effects: LayerEffects, on id: UUID? = nil, name: String = "Layer Effects") {
+    func setEffects(_ effects: LayerEffects, on id: UUID? = nil, name: String = String(localized: "Layer Effects")) {
         guard canEditLayers, effects.isValid,
               let index = document?.layers.firstIndex(where: { $0.id == (id ?? activeLayerID) }),
               document?.layers[index].isGroup == false, document?.layers[index].asset != nil,
@@ -397,7 +399,7 @@ extension EditorSession {
         }
         var effects = document?.layers.first(where: { $0.id == target })?.effects ?? LayerEffects()
         effects.take(kind, from: original)
-        setEffects(effects, on: target, name: "Copy " + kind.rawValue)
+        setEffects(effects, on: target, name: String(localized: "Copy \(kind.localizedName)"))
         selectEffect(kind, on: target)
     }
 
@@ -405,7 +407,7 @@ extension EditorSession {
         guard var effects = document?.layers.first(where: { $0.id == id })?.effects else { return }
         let enabled = effects.isEnabled(kind)
         effects.setEnabled(!enabled, for: kind)
-        setEffects(effects, on: id, name: (enabled ? "Hide " : "Show ") + kind.rawValue)
+        setEffects(effects, on: id, name: enabled ? String(localized: "Hide \(kind.localizedName)") : String(localized: "Show \(kind.localizedName)"))
     }
 
     func removeSelectedEffect() {
@@ -415,7 +417,7 @@ extension EditorSession {
         guard var effects = document?.layers.first(where: { $0.id == selectedEffect.layerID })?.effects,
               effects.contains(selectedEffect.kind) else { effectSelection = nil; return }
         effects.remove(selectedEffect.kind)
-        setEffects(effects, on: selectedEffect.layerID, name: "Remove " + selectedEffect.kind.rawValue)
+        setEffects(effects, on: selectedEffect.layerID, name: String(localized: "Remove \(selectedEffect.kind.localizedName)"))
         effectSelection = nil
     }
 }
