@@ -8,7 +8,7 @@ import CoreImage
 nonisolated enum PerspectiveCrop {
     enum Failure: LocalizedError {
         case animation
-        var errorDescription: String? { "Perspective Crop can’t resample an animated GIF layer. Crop it with the frame instead." }
+        var errorDescription: String? { String(localized: "Perspective Crop can’t resample an animated GIF layer. Crop it with the frame instead.") }
     }
 
     /// Corners (handle order: top-left, top-right, bottom-right, bottom-left) a perspective can take upright: convex,
@@ -193,7 +193,7 @@ extension EditorSession {
             }.value
             cropRect = nil
             cropCorners = nil
-            applyDocumentSize(result, actionName: "Perspective Crop")
+            applyDocumentSize(result, actionName: String(localized: "Perspective Crop"))
         } catch { cropError = error.localizedDescription }
     }
 }

@@ -13,7 +13,7 @@ struct CameraRawPresetMenu: View {
 
     /// A long name is cut, so it can't widen the panel.
     private var title: String {
-        guard let name = current?.name else { return "Presets" }
+        guard let name = current?.name else { return String(localized: "Presets") }
         return name.count > 32 ? name.prefix(31).trimmingCharacters(in: .whitespaces) + "…" : name
     }
 
@@ -29,7 +29,7 @@ struct CameraRawPresetMenu: View {
         .buttonStyle(.plain)
         .help("Save these settings under a name, or apply a saved look")
         .accessibilityLabel("Presets")
-        .accessibilityValue(current?.name ?? "None")
+        .accessibilityValue(current?.name ?? String(localized: "None"))
         .disabled(session.filterEdit?.committing != false)
         .popover(isPresented: $showing, arrowEdge: .bottom) {
             CameraRawPresetList(session: session, store: store, current: current?.name, picked: $picked)

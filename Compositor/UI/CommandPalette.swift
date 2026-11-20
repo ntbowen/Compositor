@@ -111,20 +111,20 @@ enum CommandPaletteMenu {
         // Hidden filters have no menu item to dispatch to. Keep both ways of running them in search.
         let hidden = filters.hidden
         guard !hidden.isEmpty else { return result }
-        if !skipping.contains("Filter") {
+        if !skipping.contains(String(localizedKey: "Filter")) {
             for kind in FilterMenuSettings.layerFilters + FilterMenuSettings.otherFilters where hidden.contains(kind) {
-                let title = "Filter › \(kind.rawValue)…"
-                guard seen[title] == nil, !skipping.contains(kind.rawValue + "…") else { continue }
+                let title = String(localizedKey: "Filter") + " › " + kind.localizedName + "…"
+                guard seen[title] == nil, !skipping.contains(kind.localizedName + "…") else { continue }
                 result.append(CommandPaletteEntry(id: title, shortcut: nil, isEnabled: session.canBeginFilter(kind)) {
                     [weak session] in session?.beginFilter(kind)
                 })
             }
         }
-        if !skipping.contains("Layer"), !skipping.contains("New Adjustment Layer") {
+        if !skipping.contains(String(localizedKey: "Layer")), !skipping.contains(String(localizedKey: "New Adjustment Layer")) {
             for kind in AdjustmentKind.filters {
                 guard let filter = kind.filterKind, hidden.contains(filter) else { continue }
-                let title = "Layer › New Adjustment Layer › \(kind.rawValue)…"
-                guard seen[title] == nil, !skipping.contains(kind.rawValue + "…") else { continue }
+                let title = String(localizedKey: "Layer") + " › " + String(localizedKey: "New Adjustment Layer") + " › " + kind.localizedName + "…"
+                guard seen[title] == nil, !skipping.contains(kind.localizedName + "…") else { continue }
                 result.append(CommandPaletteEntry(id: title, shortcut: nil, isEnabled: session.canEditLayers) {
                     [weak session] in session?.addAdjustment(kind)
                 })
@@ -200,10 +200,10 @@ extension CommandPaletteEntry {
         let canAdd = session.canEditMask && session.activeLayer?.mask == nil
         let selected = session.selection != nil
         return [
-            CommandPaletteEntry(id: selected ? "Layer › Add Layer Mask from Selection" : "Layer › Add Layer Mask",
+            CommandPaletteEntry(id: selected ? String(localized: "Layer › Add Layer Mask from Selection") : String(localized: "Layer › Add Layer Mask"),
                                 shortcut: nil, isEnabled: canAdd,
                                 perform: { [weak session] in session?.addMask(revealing: true) }),
-            CommandPaletteEntry(id: selected ? "Layer › Add Layer Mask Hiding Selection" : "Layer › Add Layer Mask (Hide All)",
+            CommandPaletteEntry(id: selected ? String(localized: "Layer › Add Layer Mask Hiding Selection") : String(localized: "Layer › Add Layer Mask (Hide All)"),
                                 shortcut: nil, isEnabled: canAdd,
                                 perform: { [weak session] in session?.addMask(revealing: false) }),
         ]
@@ -240,7 +240,7 @@ extension CommandPaletteEntry {
             ("Zoom", "Z", .zoom, nil),
         ]
         return tools.map { name, key, tool, setup in
-            CommandPaletteEntry(id: "Tool › \(name)", shortcut: key, isEnabled: session.document != nil,
+            CommandPaletteEntry(id: String(localized: "Tool › \(String(localizedKey: name))"), shortcut: key, isEnabled: session.document != nil,
                                 perform: { [weak session] in
                                     guard let session else { return }
                                     session.selectTool(tool)
